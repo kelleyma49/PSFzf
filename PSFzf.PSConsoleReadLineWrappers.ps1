@@ -38,7 +38,11 @@ function Invoke-PSConsoleReadLinePrompt {
     [CmdletBinding()]
     param()
 
-    [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+    # fzf may have scrolled the terminal to make room for itself, which leaves
+    # PSReadLine's remembered prompt row stale. Redraw at the actual cursor row.
+    $extraLines = (Get-PSReadLineOption).ExtraPromptLineCount
+    $promptTop = [Math]::Max(0, [Console]::CursorTop - $extraLines)
+    [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt($null, $promptTop)
 }
 
 function Invoke-PSConsoleReadLineAcceptLine {
