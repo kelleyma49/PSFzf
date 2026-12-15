@@ -121,6 +121,7 @@ PsFzf supports overriding behavior by setting these fzf environment variables:
 | `FZF_CTRL_T_COMMAND`         | The command specified in this environment variable will be used when <kbd>Ctrl+t</kbd> is pressed by the user.                |
 | `FZF_ALT_C_COMMAND`          | The command specified in this environment variable will be used when <kbd>Alt+c</kbd> is pressed by the user.                 |
 | `PSFZF_EDITOR_OPTIONS`       | Contains options passed to the editor application used in the `Invoke-FuzzyEdit()` function                                   |
+| `PSFZF_GIT_PAGER`            | The command specified in this environment variable will be used to page the output of the `Invoke-PsFzfGitFiles()` and `Invoke-PsFzfGitHashes()` previews. |
 
 ## Helper Functions
 

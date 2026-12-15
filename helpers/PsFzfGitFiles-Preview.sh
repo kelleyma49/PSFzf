@@ -9,12 +9,14 @@ else
     dir="${2//\\//}"
 fi
 
+pager="${PSFZF_GIT_PAGER:-cat}"
+
 pushd . > /dev/null
 cd "$dir"
 if [ ! -e "$file" ]; then
     echo "$file deleted"
 elif git ls-files --error-unmatch "$1" > /dev/null 2>&1; then
-    git diff --no-ext-diff ${args:+$args} HEAD -- $file | head -500
+    git diff --no-ext-diff ${args:+$args} HEAD -- $file | head -500 | eval "$pager"
 else
     echo "$file added"
 fi

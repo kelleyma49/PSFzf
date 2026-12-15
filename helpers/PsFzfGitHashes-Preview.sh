@@ -9,7 +9,9 @@ else
     dir="${2//\\//}"
 fi
 
+pager="${PSFZF_GIT_PAGER:-cat}"
+
 pushd . > /dev/null
 cd "$dir"
-echo $hash | grep -o "[a-f0-9]\{7,\}"  -m 1  | head -1 | xargs git show ${args:+$args}
+echo $hash | grep -o "[a-f0-9]\{7,\}"  -m 1  | head -1 | xargs git show ${args:+$args} | eval "$pager"
 popd > /dev/null
