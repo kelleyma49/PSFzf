@@ -118,6 +118,12 @@ function FixCompletionResult($str, [switch]$AlwaysQuote, [switch]$RemoveTrailing
 	$isAlreadyQuoted = ($str.StartsWith("'") -and $str.EndsWith("'")) -or `
 	($str.StartsWith("""") -and $str.EndsWith(""""))
 
+	# PowerShell prefixes a quoted path in command position with the call operator,
+	# e.g. & '.\my dir'. That is already a complete completion, so don't quote it again:
+	if (-not $isAlreadyQuoted) {
+		$isAlreadyQuoted = $str -match '^&\s+([''"]).*\1$'
+	}
+
 	if ($isAlreadyQuoted) {
 		return $str
 	}

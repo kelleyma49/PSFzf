@@ -590,6 +590,36 @@ Describe "Check FixCompletionResult" {
 			}
 		}
 
+		Context "Call Operator Prefixed Quoted Strings Should Not Change" {
+			It "Check Call Operator With Single Quoted Path" {
+				FixCompletionResult("& '.\@casey'") | Should -Be "& '.\@casey'"
+			}
+
+			It "Check Call Operator With Single Quoted Path Containing Spaces" {
+				FixCompletionResult("& './my dir'") | Should -Be "& './my dir'"
+			}
+
+			It "Check Call Operator With Double Quoted Path" {
+				FixCompletionResult("& ""./my dir""") | Should -Be "& ""./my dir"""
+			}
+
+			It "Should not double-quote a call operator path when AlwaysQuote is used" {
+				FixCompletionResult -str "& './my dir'" -AlwaysQuote | Should -Be "& './my dir'"
+			}
+
+			It "Should trim a trailing space from a call operator path" {
+				FixCompletionResult -str "& './my dir' " -RemoveTrailingSpace | Should -Be "& './my dir'"
+			}
+
+			It "Should still quote text that only starts with the call operator" {
+				FixCompletionResult("& not quoted") | Should -Be """& not quoted"""
+			}
+
+			It "Should still quote a call operator path that ends in a different quote" {
+				FixCompletionResult("& 'mixed quotes""") | Should -Be """& 'mixed quotes"""""
+			}
+		}
+
 		Context "AlwaysQuote Parameter Tests" {
 			It "Should quote simple string when AlwaysQuote is used" {
 				FixCompletionResult -str "file.txt" -AlwaysQuote | Should -Be """file.txt"""
