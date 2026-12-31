@@ -1036,6 +1036,18 @@ function Invoke-FzfPsReadlineHandlerSetLocation {
 	}
 }
 
+function TestPsReadlineAvailable {
+	# A wildcard avoids auto-loading PSReadLine. Fall back to discovery for partial or shadowed imports.
+	$commands = @(Get-Command -Name '*-PSReadLine*' -CommandType Alias, Cmdlet, Function, Filter -ListImported)
+	foreach ($name in 'Get-PSReadLineKeyHandler', 'Set-PSReadLineKeyHandler', 'Get-PSReadLineOption') {
+		$found = $commands.Where({ $_.Name -eq $name })
+		if ($found.Count -ne 1 -or $found[0].ModuleName -ne 'PSReadLine') {
+			return [bool](Get-Module -ListAvailable -Name PSReadLine)
+		}
+	}
+	return $true
+}
+
 function SetPsReadlineShortcut($Chord, [switch]$Override, $BriefDesc, $Desc, [scriptblock]$scriptBlock) {
 	if ([string]::IsNullOrEmpty($Chord)) {
 		return $false
@@ -1117,7 +1129,7 @@ $PsReadlineShortcuts = @{
 		'ScriptBlock' = { Invoke-TabCompletion }
 	};
 }
-if (Get-Module -ListAvailable -Name PSReadline) {
+if (TestPsReadlineAvailable) {
 	$PsReadlineShortcuts.GetEnumerator() | ForEach-Object {
 		$info = $_.Value
 		$result = SetPsReadlineShortcut $info.Chord -Override:$PSBoundParameters.ContainsKey($_.Key) $info.BriefDesc $info.Desc $info.ScriptBlock
