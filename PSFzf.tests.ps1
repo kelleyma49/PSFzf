@@ -11,6 +11,31 @@ if ([string]::IsNullOrEmpty($env:GOPATH)) {
 }
 
 Import-Module $(Join-Path $PSScriptRoot PSFzf.psd1) -ErrorAction Stop
+Describe "PSReadLine availability" {
+	InModuleScope PsFzf {
+		$handlers = @(
+			[PSCustomObject]@{ Name = 'Get-PSReadLineKeyHandler'; ModuleName = 'PSReadLine' }
+			[PSCustomObject]@{ Name = 'Set-PSReadLineKeyHandler'; ModuleName = 'PSReadLine' }
+		)
+		$commands = $handlers + [PSCustomObject]@{ Name = 'Get-PSReadLineOption'; ModuleName = 'PSReadLine' }
+		$shadow = [PSCustomObject]@{ Name = 'Set-PSReadLineKeyHandler'; ModuleName = '' }
+
+		It "Checks PSReadLine availability with <scenario>" -ForEach @(
+			@{ Scenario = 'all commands imported'; Visible = $commands; Installed = $false; Scans = 0; Expected = $true }
+			@{ Scenario = 'only key handlers imported'; Visible = $handlers; Installed = $false; Scans = 1; Expected = $false }
+			@{ Scenario = 'an installed module not yet loaded'; Visible = @(); Installed = $true; Scans = 1; Expected = $true }
+			@{ Scenario = 'a command from another source'; Visible = @($commands[0], $shadow, $commands[2]); Installed = $false; Scans = 1; Expected = $false }
+			@{ Scenario = 'a shadowed key handler'; Visible = $commands + $shadow; Installed = $false; Scans = 1; Expected = $false }
+		) {
+			Mock Get-Command { $Visible } -ParameterFilter { $ListImported }
+			Mock Get-Module { if ($Installed) { 'PSReadLine' } } -ParameterFilter { $ListAvailable -and $Name -contains 'PSReadLine' }
+
+			TestPsReadlineAvailable | Should -Be $Expected
+			Should -Invoke Get-Module -Times $Scans -Exactly -ParameterFilter { $ListAvailable -and $Name -contains 'PSReadLine' }
+		}
+	}
+}
+
 Describe "Find-CurrentPath" {
 	InModuleScope PsFzf {
 		Context "Function Exists" {
